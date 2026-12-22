@@ -246,12 +246,6 @@ function AppRouterContainer() {
               <Route path='/settings' element={<SettingsPage />} />
               <Route path='/account/delete' element={<DeleteAccountPage />} />
               <Route path='/notifications' element={<NotificationsPage />} />
-              <Route path='/posts' element={<PostsPage />} />
-              <Route path='/posts/create' element={<CreatePostPage />} />
-              <Route path='/posts/:id' element={<PostDetailPage />} />
-              <Route path='/report' element={<ReportPage />} />
-              <Route path='/bookmarks' element={<BookmarksPage />} />
-              <Route path='/following' element={<FollowingPage />} />
               <Route path='/status' element={<StatusPage />} />
               <Route path="*" element={<NotFound />} />
             </>
@@ -304,7 +298,6 @@ function NotFound() {
           <p className="relative mt-3 text-sm leading-6 text-neutral-500">This page doesn't exist or the link is no longer available.</p>
           <div className="relative mt-7 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <a href="/" className="rounded-xl bg-[#ff4655] px-5 py-3 text-xs font-black uppercase tracking-wider text-white hover:bg-[#ff5967]">Back to Live</a>
-            <a href="/posts" className="rounded-xl border border-white/10 px-5 py-3 text-xs font-black uppercase tracking-wider text-neutral-300 hover:bg-white/[.04]">Community</a>
           </div>
         </div>
       </div>
