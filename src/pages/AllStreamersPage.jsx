@@ -1,1176 +1,135 @@
-import {
-  useState,
-  useEffect,
-  useMemo,
-} from 'react'
-
-import { supabase } from '../lib/supabase'
-
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import MainLayout from '../layouts/MainLayout'
-
+import { useAllStreamers } from '../hooks/useAllStreamers'
 import StreamerCard from '../components/stream/StreamCard'
 
-import StreamCardSkeleton from '../components/stream/StreamCardSkeleton'
-
-import FilterBar from '../components/stream/FilterBar'
-
-import { useAllStreamers } from '../hooks/useAllStreamers'
-
-import TacticalBanner from '../components/common/TacticalBanner'
-
-
 export default function AllStreamersPage() {
-  const {
-    streamers,
-    isLoading,
-    error,
-    refresh,
-    lastRefreshed,
-  } = useAllStreamers()
+  const { streamers = [], isLoading, error, refresh, lastRefreshed } = useAllStreamers()
+  const [query, setQuery] = useState('')
+  const [platform, setPlatform] = useState('all')
+  const [status, setStatus] = useState('all')
+  const [language, setLanguage] = useState('all')
 
+  const languages = useMemo(() => [...new Set(streamers.map(s => s.language).filter(Boolean))].sort(), [streamers])
+  const visible = useMemo(() => streamers.filter(s => {
+    const term = query.trim().toLowerCase()
+    const matchesQuery = !term || [s.channelName, s.title, s.channelId].some(v => String(v || '').toLowerCase().includes(term))
+    const matchesPlatform = platform === 'all' || s.platform === platform
+    const matchesStatus = status === 'all' || (status === 'live' ? s.isLive : !s.isLive)
+    const matchesLanguage = language === 'all' || s.language === language
+    return matchesQuery && matchesPlatform && matchesStatus && matchesLanguage
+  }), [streamers, query, platform, status, language])
 
-  const [platformFilter, setPlatformFilter] =
-    useState('all')
-
-  const [languageFilter, setLanguageFilter] =
-    useState('all')
-
-  const [search, setSearch] =
-    useState('')
-
-  const [banners, setBanners] =
-    useState([])
-
-
-/* ═════════════════════════════════════════════════════════════════════
-     FETCH TOP ADVERTISEMENTS
-     ═══════════════════════════════════════════════════════════════════ */
-
-  useEffect(() => {
-    async function fetchTopBanners() {
-      try {
-        const {
-          data,
-          error: bannerError,
-        } = await supabase
-          .from('platform_banners')
-          .select('*')
-          .eq('is_active', true)
-          .eq('placement', 'feed_top')
-          .order('created_at', {
-            ascending: false,
-          })
-
-
-        if (bannerError) {
-          console.error(
-            'Failed fetching top advertisements:',
-            bannerError
-          )
-
-          return
-        }
-
-
-        setBanners(data || [])
-      } catch (err) {
-        console.error(
-          'Failed fetching top advertisements:',
-          err
-        )
-      }
-    }
-
-
-    fetchTopBanners()
-  }, [])
-
-
-  /* ═════════════════════════════════════════════════════════════════════
-     STREAMER DATA
-     ═══════════════════════════════════════════════════════════════════ */
-
-  const safeStreamers = useMemo(
-    () => streamers || [],
-    [streamers]
-  )
-
-
-  /* ═════════════════════════════════════════════════════════════════════
-     LANGUAGES
-     ═══════════════════════════════════════════════════════════════════ */
-
-  const languages = useMemo(
-    () =>
-      [
-        ...new Set(
-          safeStreamers
-            .map(
-              (streamer) =>
-                streamer.language
-            )
-            .filter(Boolean)
-        ),
-      ].sort(),
-    [safeStreamers]
-  )
-
-
-  const activeLanguage =
-    languages.includes(languageFilter)
-      ? languageFilter
-      : 'all'
-
-
-  /* ═════════════════════════════════════════════════════════════════════
-     FILTERING
-     ═══════════════════════════════════════════════════════════════════ */
-
-  const filtered = useMemo(() => {
-    let result = safeStreamers
-
-
-    if (activeLanguage !== 'all') {
-      result = result.filter(
-        (streamer) =>
-          streamer.language ===
-          activeLanguage
-      )
-    }
-
-
-    if (platformFilter !== 'all') {
-      result = result.filter(
-        (streamer) =>
-          streamer.platform ===
-          platformFilter
-      )
-    }
-
-
-    if (search.trim()) {
-      const query =
-        search
-          .toLowerCase()
-          .trim()
-
-
-      result = result.filter(
-        (streamer) =>
-          (
-            streamer.channelName ||
-            ''
-          )
-            .toLowerCase()
-            .includes(query) ||
-
-          (
-            streamer.title ||
-            ''
-          )
-            .toLowerCase()
-            .includes(query)
-      )
-    }
-
-
-    return result
-  }, [
-    safeStreamers,
-    platformFilter,
-    activeLanguage,
-    search,
-  ])
-
-
-  /* ═════════════════════════════════════════════════════════════════════
-     PLATFORM COUNTS
-     ═══════════════════════════════════════════════════════════════════ */
-
-  const counts = useMemo(
-    () => ({
-      all: safeStreamers.length,
-
-      youtube:
-        safeStreamers.filter(
-          (streamer) =>
-            streamer.platform ===
-            'youtube'
-        ).length,
-
-      kick:
-        safeStreamers.filter(
-          (streamer) =>
-            streamer.platform ===
-            'kick'
-        ).length,
-    }),
-    [safeStreamers]
-  )
-
-
-  /* ═════════════════════════════════════════════════════════════════════
-     LIVE / OFFLINE
-     ═══════════════════════════════════════════════════════════════════ */
-
-  const liveStreams = useMemo(
-    () =>
-      filtered.filter(
-        (streamer) =>
-          streamer.isLive ||
-          streamer.is_live
-      ),
-    [filtered]
-  )
-
-
-  const offlineStreams = useMemo(
-    () =>
-      filtered.filter(
-        (streamer) =>
-          !streamer.isLive &&
-          !streamer.is_live
-      ),
-    [filtered]
-  )
-
-  /* ═════════════════════════════════════════════════════════════════════
-     HERO STATS
-     Values are calculated from the complete DB-backed streamer collection.
-     "In view" remains filter/search aware.
-     ═══════════════════════════════════════════════════════════════════ */
-
-  const heroStats = useMemo(() => {
-    const totalStreamers = safeStreamers.length
-
-    const totalLive = safeStreamers.filter(
-      (streamer) =>
-        streamer.isLive ||
-        streamer.is_live
-    ).length
-
-    return {
-      live: totalLive,
-      inView: filtered.length,
-      total: totalStreamers,
-    }
-  }, [safeStreamers, filtered])
-
-
-  /* ═════════════════════════════════════════════════════════════════════
-     DISCOVERY GROUPS
-     ═══════════════════════════════════════════════════════════════════ */
+  const liveCount = streamers.filter(s => s.isLive).length
+  const youtubeCount = streamers.filter(s => s.platform === 'youtube').length
+  const kickCount = streamers.filter(s => s.platform === 'kick').length
+  const live = visible.filter(s => s.isLive)
+  const offline = visible.filter(s => !s.isLive)
 
   return (
     <MainLayout>
-      <div className="relative min-h-full w-full overflow-x-hidden bg-[#0f0f0f]">
-        {/* Ambient background — decorative only, no data/logic changes */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[620px] overflow-hidden"
-        >
-          <div className="absolute -left-32 top-[-180px] h-[520px] w-[520px] rounded-full bg-valo-red/[0.08] blur-[140px]" />
-          <div className="absolute right-[-180px] top-[80px] h-[420px] w-[420px] rounded-full bg-red-500/[0.05] blur-[130px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.018)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />
-        </div>
-
-        <div
-          className="relative z-10 mx-auto w-full max-w-[1680px] space-y-10 px-4 pb-8 sm:px-5 sm:pb-10 lg:px-6 lg:space-y-12"
-        >
-          {/* ===============================================================
-              HERO
-             =============================================================== */}
-          <section className="relative min-h-[320px] overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#070708] shadow-[0_30px_110px_rgba(0,0,0,0.45)] sm:min-h-[380px]">
-            {/* Full-bleed cinematic background */}
-            <img
-              src="https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/7b60e8bb6c1828831931dad87633604c2264fa26-3440x1020.jpg"
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-cover object-center opacity-55 saturate-75"
-            />
-
-            {/* Readability + VALORANT red atmosphere */}
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,5,6,0.98)_0%,rgba(5,5,6,0.90)_30%,rgba(5,5,6,0.55)_58%,rgba(5,5,6,0.28)_100%)]" />
-            <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(5,5,6,0.96)_0%,transparent_42%,rgba(5,5,6,0.28)_100%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_76%_42%,rgba(255,68,68,0.22),transparent_30%)]" />
-            <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,68,68,0.08),transparent_38%,rgba(255,68,68,0.05)_100%)]" />
-
-            {/* Tactical HUD grid */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent_88%)]"
-            />
-
-            {/* Radar focal point */}
-            <div className="absolute right-[8%] top-1/2 hidden -translate-y-1/2 md:block">
-              <div className="relative flex h-48 w-48 items-center justify-center rounded-full border border-valo-red/20 bg-black/10 shadow-[0_0_100px_rgba(255,68,68,0.12)] backdrop-blur-[1px] lg:h-60 lg:w-60">
-                <div className="absolute h-[78%] w-[78%] rounded-full border border-valo-red/15" />
-                <div className="absolute h-[55%] w-[55%] rounded-full border border-valo-red/20" />
-                <div className="absolute h-[32%] w-[32%] rounded-full border border-valo-red/25" />
-                <div className="h-3 w-3 rounded-full bg-valo-red shadow-[0_0_30px_rgba(255,68,68,0.9)]" />
-                <div className="absolute h-px w-[125%] rotate-45 bg-gradient-to-r from-transparent via-valo-red/45 to-transparent" />
-                <div className="absolute h-px w-[125%] -rotate-45 bg-gradient-to-r from-transparent via-valo-red/20 to-transparent" />
-              </div>
+      <div className="mx-auto max-w-[1440px] space-y-12 pb-10">
+        <section className="relative isolate min-h-[430px] overflow-hidden rounded-[28px] bg-[#171719] sm:min-h-[500px]">
+          <img src="https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/7b60e8bb6c1828831931dad87633604c2264fa26-3440x1020.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center opacity-60" />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#101012_0%,rgba(16,16,18,.94)_34%,rgba(16,16,18,.42)_75%,rgba(16,16,18,.18)_100%)]" />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#101012_0%,transparent_60%)]" />
+          <div className="absolute -right-24 top-8 -z-10 h-80 w-80 rounded-full border border-[#ff4655]/25 sm:right-16 sm:top-16 sm:h-[420px] sm:w-[420px]">
+            <div className="absolute inset-8 rounded-full border border-white/10" />
+            <div className="absolute inset-20 rounded-full border border-[#ff4655]/20" />
+            <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff4655] shadow-[0_0_35px_12px_rgba(255,70,85,.35)]" />
+          </div>
+          <div className="relative flex min-h-[430px] flex-col justify-end p-6 sm:min-h-[500px] sm:p-10 lg:p-14">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff4655]" />
+              <span className="text-[10px] font-bold uppercase tracking-[.28em] text-[#ff7782]">VALO Community · Live discovery</span>
             </div>
-
-            {/* Content */}
-            <div className="relative z-10 flex min-h-[320px] items-end px-6 py-9 sm:min-h-[380px] sm:px-8 sm:py-8 lg:px-10 lg:py-10">
-              <div className="w-full max-w-4xl">
-                <div className="mb-4 flex items-center gap-3 sm:mb-5">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-valo-red shadow-[0_0_18px_rgba(255,68,68,0.8)]" />
-                  <span className="font-mono text-[9px] font-bold uppercase tracking-[0.28em] text-valo-red sm:text-[10px]">
-                    Valorant Community Network
-                  </span>
-                </div>
-
-                <h1 className="max-w-4xl font-display text-3xl font-black uppercase leading-[0.94] tracking-[-0.045em] text-white sm:text-5xl lg:text-7xl">
-                  The Valorant
-                  <br />
-                  Community{' '}
-                  <span className="text-valo-red [text-shadow:0_0_35px_rgba(255,68,68,0.3)]">
-                    Is Live.
-                  </span>
-                </h1>
-
-                <p className="mt-5 max-w-2xl text-sm leading-6 text-neutral-300/80 sm:text-base sm:leading-7">
-                  Discover Valorant streamers across the community, find live
-                  feeds, and jump straight into the action.
-                </p>
-
-                <div className="mt-7 grid max-w-3xl grid-cols-3 gap-2 sm:mt-8 sm:gap-3">
-                  <HeroStat value={heroStats.live} label="Live now" accent />
-                  <HeroStat value={heroStats.inView} label="In view" />
-                  <HeroStat value={heroStats.total} label="Streamers" />
-                </div>
-              </div>
+            <h1 className="max-w-3xl text-4xl font-black uppercase leading-[.94] tracking-[-.055em] text-white sm:text-6xl lg:text-7xl">
+              Find your<br /><span className="text-[#ff4655]">next watch.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-sm leading-6 text-white/65 sm:text-base">
+              One place for the creators playing VALORANT. Discover who's live, explore channels and jump straight into the stream.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#discover" className="inline-flex min-h-11 items-center rounded-xl bg-[#ff4655] px-5 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#ed3548]">Explore streams <span className="ml-3">↘</span></a>
+              <Link to="/leaderboard" className="inline-flex min-h-11 items-center rounded-xl border border-white/20 bg-white/[.06] px-5 text-xs font-bold uppercase tracking-wider text-white transition hover:border-white/40 hover:bg-white/10">View rankings</Link>
             </div>
-
-            {/* Bottom HUD line */}
-            <div className="absolute bottom-0 left-0 right-0 z-10 flex items-center justify-between border-t border-white/[0.07] bg-black/25 px-5 py-2.5 backdrop-blur-md sm:px-8">
-              <span className="font-mono text-[7px] font-bold uppercase tracking-[0.24em] text-neutral-500 sm:text-[8px]">
-                LIVE FEED // COMMUNITY MATRIX
-              </span>
-              <span className="font-mono text-[7px] font-bold uppercase tracking-[0.2em] text-valo-red sm:text-[8px]">
-                REALTIME
-              </span>
+            <div className="mt-10 grid max-w-lg grid-cols-3 gap-2 sm:gap-3">
+              <HeroMetric value={liveCount} label="Live now" highlight />
+              <HeroMetric value={streamers.length} label="Creators" />
+              <HeroMetric value={youtubeCount + kickCount} label="Channels" />
             </div>
-          </section>
+          </div>
+          <div className="absolute right-5 top-5 hidden rounded-full border border-white/15 bg-black/25 px-3 py-2 text-[9px] font-bold uppercase tracking-[.18em] text-white/60 backdrop-blur sm:block">Live from YouTube + Kick</div>
+        </section>
 
-          {/* ===============================================================
-              DISCOVERY / FILTERS
-             =============================================================== */}
-          <section className="space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                  <span className="font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-neutral-500">
-                    Discover
-                  </span>
-                </div>
-                <h2 className="font-display text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">
-                  Find your next stream.
-                </h2>
-              </div>
-
-              {lastRefreshed && (
-                <div className="flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.16em] text-neutral-600">
-                  <span className="hidden sm:inline">Sync // </span>
-                  <span>
-                    {typeof lastRefreshed === 'string'
-                      ? lastRefreshed
-                      : lastRefreshed.toLocaleTimeString()}
-                  </span>
-                </div>
-              )}
+        <section id="discover" className="scroll-mt-24 space-y-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-[.25em] text-[#ff4655]">The directory</p>
+              <h2 className="text-3xl font-black uppercase tracking-[-.04em] text-white sm:text-4xl">Discover creators<span className="text-[#ff4655]">.</span></h2>
+              <p className="mt-2 text-sm text-neutral-500">Browse the community and find a stream worth staying for.</p>
             </div>
-
-            <div className="rounded-2xl border border-white/[0.07] bg-neutral-950/65 p-3 shadow-[0_20px_70px_rgba(0,0,0,0.22)] backdrop-blur-xl sm:p-4">
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-                <div className="relative min-w-0 flex-1">
-                  <label htmlFor="streamer-search" className="sr-only">
-                    Search streamers
-                  </label>
-
-                  <svg
-                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600"
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.35-4.35" />
-                  </svg>
-
-                  <input
-                    id="streamer-search"
-                    type="text"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search streamers, titles, channels...  /"
-                    autoComplete="off"
-                    className="h-12 w-full rounded-xl border border-white/[0.08] bg-black/40 pl-11 pr-11 font-mono text-xs tracking-wide text-white outline-none transition-all placeholder:text-neutral-600 focus:border-valo-red/45 focus:bg-black/60 focus:shadow-[0_0_30px_rgba(255,68,68,0.07)]"
-                  />
-
-                  {search && (
-                    <button
-                      type="button"
-                      onClick={() => setSearch('')}
-                      aria-label="Clear search"
-                      className="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-white/[0.06] hover:text-white"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="M18 6 6 18" />
-                        <path d="m6 6 12 12" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-
-                <div className="hidden h-8 w-px bg-white/[0.07] lg:block" />
-
-                <button
-                  onClick={refresh}
-                  disabled={isLoading}
-                  className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.025] px-5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-300 transition-all hover:border-valo-red/30 hover:bg-valo-red/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <RefreshIcon className={isLoading ? 'animate-spin' : ''} />
-                  Refresh
-                </button>
-              </div>
-
-              <div className="mt-3">
-                <FilterBar
-                  active={platformFilter}
-                  onChange={setPlatformFilter}
-                  counts={counts}
-                />
-              </div>
-
-              {languages.length > 0 && (
-                <div className="mt-3 border-t border-white/[0.05] pt-3">
-                  <div className="sm:hidden">
-                    <label
-                      htmlFor="language-filter"
-                      className="mb-2 block font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-neutral-600"
-                    >
-                      Language
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="language-filter"
-                        value={activeLanguage}
-                        onChange={(event) =>
-                          setLanguageFilter(event.target.value)
-                        }
-                        className="h-11 w-full appearance-none rounded-xl border border-white/[0.07] bg-black/30 px-3.5 pr-10 font-display text-xs font-semibold text-neutral-300 outline-none transition-colors focus:border-valo-red/50"
-                      >
-                        <option value="all">All languages</option>
-                        {languages.map((language) => (
-                          <option key={language} value={language}>
-                            {language}
-                          </option>
-                        ))}
-                      </select>
-                      <svg
-                        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500"
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                    </div>
-                  </div>
-
-                  <div
-                    className="hidden items-center gap-2 overflow-x-auto pb-1 scrollbar-none sm:flex"
-                    role="group"
-                    aria-label="Filter by language"
-                  >
-                    <span className="mr-1 shrink-0 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-600">
-                      Language
-                    </span>
-                    {['all', ...languages].map((language) => (
-                      <button
-                        key={language}
-                        type="button"
-                        onClick={() => setLanguageFilter(language)}
-                        aria-pressed={activeLanguage === language}
-                        className={`shrink-0 rounded-full border px-4 py-1.5 font-display text-xs font-semibold transition-all duration-150 ${
-                          activeLanguage === language
-                            ? 'border-white bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.08)]'
-                            : 'border-white/[0.07] bg-white/[0.015] text-neutral-500 hover:border-white/[0.15] hover:text-white'
-                        }`}
-                      >
-                        {language === 'all' ? 'All languages' : language}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" /> Auto-updates every minute
             </div>
-          </section>
-
-          {/* ===============================================================
-              TOP ADVERTISEMENT
-             =============================================================== */}
-          {!isLoading && banners.length > 0 && (
-            <TopAdCarousel banners={banners} />
-          )}
-
-          {/* ===============================================================
-              ERROR
-             =============================================================== */}
-          {error && (
-            <div className="flex items-start gap-3 rounded-2xl border border-red-500/15 bg-red-950/20 p-4 text-xs text-red-400 shadow-[0_0_40px_rgba(255,0,0,0.04)] font-mono uppercase tracking-wider">
-              <span className="mt-0.5">⚠</span>
-              <span>System rejection // {error}</span>
-            </div>
-          )}
-
-          {/* ===============================================================
-              STREAM CONTENT / DISCOVERY
-             =============================================================== */}
-          <div className="space-y-14">
-            {isLoading ? (
-              <section className="space-y-5">
-                <SectionLabel
-                  icon={<LiveDot />}
-                  label="Loading Community"
-                  count={8}
-                  accent
-                />
-                <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-y-8">
-                  {Array.from({ length: 8 }).map((_, index) => (
-                    <StreamCardSkeleton key={index} />
-                  ))}
-                </div>
-              </section>
-            ) : filtered.length === 0 ? (
-              <EmptyState search={search} platform={platformFilter} />
-            ) : (
-              <>
-                {liveStreams.length > 0 && (
-                  <section id="live-streams" className="space-y-6">
-                    <div className="flex items-end justify-between gap-4">
-                      <div>
-                        <div className="mb-2 flex items-center gap-2">
-                          <LiveDot />
-                          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-valo-red">
-                            Live right now
-                          </span>
-                        </div>
-                        <h2 className="font-display text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">
-                          Live Now
-                        </h2>
-                      </div>
-                      <span className="hidden rounded-full border border-valo-red/15 bg-valo-red/[0.05] px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-valo-red sm:inline-flex">
-                        {liveStreams.length} active
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-y-9">
-                      {liveStreams.map((streamer, index) => {
-                        const elementKey =
-                          streamer.id ||
-                          streamer.streamer_id ||
-                          `live-${index}`
-
-                        return (
-                          <StreamerCard
-                            key={`live-${elementKey}`}
-                            streamer={streamer}
-                          />
-                        )
-                      })}
-                    </div>
-                  </section>
-                )}
-
-                {offlineStreams.length > 0 && (
-                  <section className="space-y-6 border-t border-white/[0.05] pt-10">
-                    <div className="flex items-end justify-between gap-4">
-                      <div>
-                        <div className="mb-2 flex items-center gap-2">
-                          <OfflineDot />
-                          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-neutral-600">
-                            Community directory
-                          </span>
-                        </div>
-                        <h2 className="font-display text-2xl font-black uppercase tracking-tight text-neutral-300 sm:text-3xl">
-                          Offline
-                        </h2>
-                      </div>
-                      <span className="hidden rounded-full border border-white/[0.07] bg-white/[0.02] px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-neutral-600 sm:inline-flex">
-                        {offlineStreams.length} profiles
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-y-9">
-                      {offlineStreams.map((streamer, index) => {
-                        const elementKey =
-                          streamer.id ||
-                          streamer.streamer_id ||
-                          `offline-${index}`
-
-                        return (
-                          <StreamerCard
-                            key={`offline-${elementKey}`}
-                            streamer={streamer}
-                          />
-                        )
-                      })}
-                    </div>
-                  </section>
-                )}
-              </>
-            )}
           </div>
 
-          {/* ===============================================================
-              FOOTER STATUS
-             =============================================================== */}
-          {!isLoading && filtered.length > 0 && (
-            <div className="border-t border-white/[0.05] pt-8 pb-2 text-center">
-              <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-[8px] font-bold uppercase tracking-[0.2em] text-neutral-700 sm:text-[9px]">
-                <span className="h-1.5 w-1.5 rounded-full bg-green-500/70 shadow-[0_0_10px_rgba(34,197,94,0.4)]" />
-                <span>Realtime matrix sync active</span>
-                <span className="text-neutral-800">•</span>
-                <span>Frequency sweep loop configured at 60s</span>
+          <div className="rounded-2xl border border-white/[.08] bg-[#151517] p-3 sm:p-4">
+            <div className="flex flex-col gap-3 lg:flex-row">
+              <label className="relative min-w-0 flex-1">
+                <span className="sr-only">Search creators</span>
+                <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 4 4"/></svg>
+                <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search creator, stream title or channel…" className="h-12 w-full rounded-xl border border-white/[.08] bg-[#0d0d0f] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-[#ff4655]/60" />
+              </label>
+              <button onClick={refresh} disabled={isLoading} className="h-12 rounded-xl border border-white/[.1] px-5 text-xs font-bold uppercase tracking-wider text-neutral-300 transition hover:border-[#ff4655]/50 hover:text-white disabled:opacity-50">{isLoading ? 'Refreshing…' : '↻ Refresh'}</button>
+            </div>
+            <div className="mt-3 flex flex-col gap-3 border-t border-white/[.06] pt-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap gap-2">
+                <FilterPill active={platform === 'all'} onClick={() => setPlatform('all')}>All platforms <small>{streamers.length}</small></FilterPill>
+                <FilterPill active={platform === 'youtube'} onClick={() => setPlatform('youtube')}>YouTube <small>{youtubeCount}</small></FilterPill>
+                <FilterPill active={platform === 'kick'} onClick={() => setPlatform('kick')}>Kick <small>{kickCount}</small></FilterPill>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <select aria-label="Stream status" value={status} onChange={e => setStatus(e.target.value)} className="h-9 rounded-lg border border-white/[.09] bg-[#0d0d0f] px-3 text-xs text-neutral-300 outline-none focus:border-[#ff4655]/60"><option value="all">Any status</option><option value="live">Live only</option><option value="offline">Offline</option></select>
+                {languages.length > 0 && <select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)} className="h-9 max-w-[160px] rounded-lg border border-white/[.09] bg-[#0d0d0f] px-3 text-xs text-neutral-300 outline-none focus:border-[#ff4655]/60"><option value="all">Any language</option>{languages.map(l => <option key={l} value={l}>{l}</option>)}</select>}
               </div>
             </div>
+          </div>
+
+          {error && <div className="rounded-xl border border-[#ff4655]/20 bg-[#ff4655]/[.06] p-4 text-sm text-[#ff9aa2]">Couldn't refresh the live directory: {error}</div>}
+
+          {isLoading && streamers.length === 0 ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">{Array.from({length:6},(_,i)=><div key={i} className="aspect-[1.18] animate-pulse rounded-2xl border border-white/[.06] bg-white/[.035]" />)}</div>
+          ) : visible.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-white/10 bg-[#141416] px-5 py-20 text-center"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#ff4655]">No matches</p><h3 className="mt-3 text-xl font-bold text-white">Try a different search</h3><p className="mt-2 text-sm text-neutral-500">Adjust the filters to see more creators.</p><button onClick={() => {setQuery('');setPlatform('all');setStatus('all');setLanguage('all')}} className="mt-5 text-xs font-bold uppercase tracking-wider text-white underline decoration-[#ff4655] underline-offset-4">Clear filters</button></div>
+          ) : (
+            <div className="space-y-10">
+              {live.length > 0 && <StreamSection title="Live right now" count={live.length} live>{live.map((s,i)=><StreamerCard key={s.dbId || s.channelId || i} streamer={s}/>)}</StreamSection>}
+              {offline.length > 0 && <StreamSection title="Explore channels" count={offline.length}>{offline.map((s,i)=><StreamerCard key={s.dbId || s.channelId || i} streamer={s}/>)}</StreamSection>}
+            </div>
           )}
-        </div>
+          {lastRefreshed && <p className="text-right text-[10px] text-neutral-600">Last synced {lastRefreshed.toLocaleTimeString()}</p>}
+        </section>
       </div>
     </MainLayout>
   )
 }
 
+function HeroMetric({ value, label, highlight }) {
+  return <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-3 backdrop-blur-md"><div className={`text-2xl font-black sm:text-3xl ${highlight ? 'text-[#ff4655]' : 'text-white'}`}>{value}</div><div className="mt-1 text-[9px] font-bold uppercase tracking-[.16em] text-white/45">{label}</div></div>
+}
 
+function FilterPill({ active, onClick, children }) {
+  return <button onClick={onClick} aria-pressed={active} className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[11px] font-bold transition ${active ? 'border-[#ff4655]/40 bg-[#ff4655]/10 text-white' : 'border-white/[.07] bg-white/[.025] text-neutral-500 hover:border-white/20 hover:text-white'}`}>{children}</button>
+}
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   HERO STAT
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-function HeroStat({
-  value,
-  label,
-  accent = false,
-}) {
-  return (
-    <div
-      className={`rounded-2xl border px-3 py-3 backdrop-blur-md sm:px-4 sm:py-3.5 ${
-        accent
-          ? 'border-valo-red/25 bg-valo-red/[0.08]'
-          : 'border-white/[0.08] bg-black/30'
-      }`}
-    >
-      <div
-        className={`font-display text-xl font-black sm:text-2xl ${
-          accent ? 'text-valo-red' : 'text-white'
-        }`}
-      >
-        {value}
-      </div>
-      <div className="mt-1 font-mono text-[8px] uppercase tracking-[0.18em] text-neutral-500 sm:text-[9px]">
-        {label}
-      </div>
+function StreamSection({ title, count, live = false, children }) {
+  return <section className="space-y-4">
+    <div className="flex items-end justify-between border-b border-white/[.07] pb-3">
+      <div><p className={`mb-1 text-[9px] font-bold uppercase tracking-[.22em] ${live ? 'text-[#ff4655]' : 'text-neutral-500'}`}>{live ? 'Broadcasting now' : 'Community directory'}</p><h3 className="text-xl font-black uppercase tracking-tight text-white sm:text-2xl">{title}</h3></div>
+      <span className="text-xs font-semibold text-neutral-500">{count} {count === 1 ? 'creator' : 'creators'}</span>
     </div>
-  )
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   DISCOVERY SECTION
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-function DiscoverySection({
-  eyebrow,
-  title,
-  count,
-  accent = false,
-  children,
-}) {
-  return (
-    <section className="space-y-5">
-      <div className="flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <div className={`mb-2 flex items-center gap-2 font-mono text-[9px] font-bold uppercase tracking-[0.25em] ${accent ? 'text-valo-red' : 'text-neutral-600'}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${accent ? 'bg-valo-red shadow-[0_0_12px_rgba(255,68,68,0.7)]' : 'bg-neutral-600'}`} />
-            {eyebrow}
-          </div>
-          <h2 className={`font-display text-2xl font-black uppercase tracking-tight sm:text-3xl ${accent ? 'text-white' : 'text-neutral-300'}`}>
-            {title}
-          </h2>
-        </div>
-
-        {count > 0 && (
-          <span className={`hidden shrink-0 rounded-full border px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.15em] sm:inline-flex ${accent ? 'border-valo-red/15 bg-valo-red/[0.05] text-valo-red' : 'border-white/[0.07] bg-white/[0.02] text-neutral-600'}`}>
-            {count} {count === 1 ? 'stream' : 'streams'}
-          </span>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-y-9">
-        {children}
-      </div>
-    </section>
-  )
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   TOP AD CAROUSEL
-   ═══════════════════════════════════════════════════════════════════════ */
-
-function TopAdCarousel({
-  banners,
-}) {
-  const [
-    activeIndex,
-    setActiveIndex,
-  ] = useState(0)
-
-
-  const total = banners.length
-
-
-  useEffect(() => {
-    if (total === 0) {
-      setActiveIndex(0)
-      return
-    }
-
-
-    if (activeIndex >= total) {
-      setActiveIndex(0)
-    }
-  }, [
-    total,
-    activeIndex,
-  ])
-
-
-  useEffect(() => {
-    if (total <= 1) return
-
-
-    const timer = setInterval(() => {
-      setActiveIndex(
-        (current) =>
-          (current + 1) % total
-      )
-    }, 7000)
-
-
-    return () =>
-      clearInterval(timer)
-  }, [total])
-
-
-  if (total === 0) {
-    return null
-  }
-
-
-  const currentAd =
-    banners[activeIndex]
-
-
-  if (!currentAd) {
-    return null
-  }
-
-
-  return (
-    <section className="w-full">
-
-      <div className="relative w-full">
-
-        <TacticalBanner
-          key={currentAd.id}
-          ad={currentAd}
-          placement="feed_top"
-        />
-
-
-        {total > 1 && (
-          <>
-
-            <button
-              type="button"
-              onClick={() =>
-                setActiveIndex(
-                  (activeIndex -
-                    1 +
-                    total) %
-                    total
-                )
-              }
-              aria-label="Previous advertisement"
-              className="
-                absolute
-                left-3
-                top-1/2
-                -translate-y-1/2
-                z-30
-                w-9
-                h-9
-                rounded-full
-                bg-black/75
-                backdrop-blur-md
-                border
-                border-white/10
-                text-white
-                text-2xl
-                leading-none
-                flex
-                items-center
-                justify-center
-                hover:bg-valo-red
-                hover:border-valo-red
-                transition-all
-              "
-            >
-              ‹
-            </button>
-
-
-            <button
-              type="button"
-              onClick={() =>
-                setActiveIndex(
-                  (activeIndex + 1) %
-                    total
-                )
-              }
-              aria-label="Next advertisement"
-              className="
-                absolute
-                right-3
-                top-1/2
-                -translate-y-1/2
-                z-30
-                w-9
-                h-9
-                rounded-full
-                bg-black/75
-                backdrop-blur-md
-                border
-                border-white/10
-                text-white
-                text-2xl
-                leading-none
-                flex
-                items-center
-                justify-center
-                hover:bg-valo-red
-                hover:border-valo-red
-                transition-all
-              "
-            >
-              ›
-            </button>
-
-          </>
-        )}
-
-      </div>
-
-
-      {total > 1 && (
-        <div
-          className="
-            flex
-            items-center
-            justify-center
-            gap-2
-            mt-3
-          "
-        >
-
-          {banners.map(
-            (banner, index) => (
-
-              <button
-                key={banner.id}
-                type="button"
-                onClick={() =>
-                  setActiveIndex(index)
-                }
-                aria-label={`Show advertisement ${
-                  index + 1
-                }`}
-                className={`
-                  h-1.5
-                  rounded-full
-                  transition-all
-
-                  ${
-                    index ===
-                    activeIndex
-                      ? 'w-7 bg-valo-red'
-                      : 'w-1.5 bg-neutral-700 hover:bg-neutral-500'
-                  }
-                `}
-              />
-
-            )
-          )}
-
-        </div>
-      )}
-
-    </section>
-  )
-}
-
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   SECTION LABEL
-   ═══════════════════════════════════════════════════════════════════════ */
-
-function SectionLabel({
-  icon,
-  label,
-  count,
-  accent = false,
-}) {
-  return (
-    <div
-      className="
-        flex
-        items-center
-        gap-2.5
-        py-1
-        select-none
-      "
-    >
-
-      {icon}
-
-
-      <h2
-        className={`
-          font-display
-          font-black
-          text-xs
-          uppercase
-          tracking-widest
-
-          ${
-            accent
-              ? 'text-valo-red'
-              : 'text-neutral-400'
-          }
-        `}
-      >
-        {label}
-      </h2>
-
-
-      <span
-        className="
-          text-[10px]
-          font-mono
-          text-neutral-500
-          bg-neutral-950
-          border
-          border-neutral-900
-          px-2
-          py-0.5
-          rounded-full
-          font-bold
-        "
-      >
-        {count}
-      </span>
-
-
-      <div
-        className="
-          flex-1
-          h-px
-          bg-neutral-900
-        "
-      />
-
-    </div>
-  )
-}
-
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   LIVE DOT
-   ═══════════════════════════════════════════════════════════════════════ */
-
-function LiveDot() {
-  return (
-    <span
-      className="
-        w-2
-        h-2
-        rounded-full
-        bg-valo-red
-        animate-pulse
-        shrink-0
-      "
-    />
-  )
-}
-
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   OFFLINE DOT
-   ═══════════════════════════════════════════════════════════════════════ */
-
-function OfflineDot() {
-  return (
-    <span
-      className="
-        w-2
-        h-2
-        rounded-full
-        bg-neutral-700
-        shrink-0
-      "
-    />
-  )
-}
-
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   EMPTY STATE
-   ═══════════════════════════════════════════════════════════════════════ */
-
-function EmptyState({
-  search,
-  platform,
-}) {
-  return (
-    <div
-      className="
-        flex
-        flex-col
-        items-center
-        justify-center
-        py-24
-        text-center
-        bg-neutral-950/20
-        border
-        border-neutral-900
-        rounded-2xl
-        max-w-md
-        mx-auto
-        w-full
-      "
-    >
-
-      <div
-        className="
-          w-14
-          h-14
-          rounded-xl
-          bg-neutral-900/50
-          border
-          border-neutral-800
-          flex
-          items-center
-          justify-center
-          mb-4
-          text-xl
-        "
-      >
-        📡
-      </div>
-
-
-      <h3
-        className="
-          font-display
-          font-black
-          text-sm
-          text-neutral-400
-          uppercase
-          tracking-widest
-          mb-1
-        "
-      >
-        No Channels Match
-      </h3>
-
-
-      <p
-        className="
-          text-neutral-500
-          text-xs
-          max-w-xs
-          font-mono
-          uppercase
-          tracking-wider
-          leading-relaxed
-        "
-      >
-
-        {search
-          ? `No matching profiles register under keys: "${search}"`
-
-          : platform !== 'all'
-            ? `No configured ${platform} agents present in repository.`
-
-            : 'Zero live feeds or tracking points detected.'
-        }
-
-      </p>
-
-    </div>
-  )
-}
-
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   REFRESH ICON
-   ═══════════════════════════════════════════════════════════════════════ */
-
-function RefreshIcon({
-  className = '',
-}) {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      className={className}
-    >
-
-      <path d="M23 4v6h-6" />
-
-      <path d="M1 20v-6h6" />
-
-      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-
-    </svg>
-  )
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
+  </section>
 }
