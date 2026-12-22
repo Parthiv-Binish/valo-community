@@ -28,8 +28,6 @@ const AdminSettingsPage = lazy(() => import('./admin/pages/AdminSettingsPage.jsx
 const AdminUsersPage = lazy(() => import('./admin/pages/AdminUsersPage.jsx'))
 const AdminEmailPage = lazy(() => import('./admin/pages/AdminEmailPage.jsx'))
 const AdminAnalyticsPage = lazy(() => import('./admin/pages/AdminAnalyticsPage.jsx'))
-const AdminReportsPage = lazy(() => import('./admin/pages/AdminReportsPage.jsx'))
-const AdminPostsPage = lazy(() => import('./admin/pages/AdminPostsPage.jsx'))
 const AdminApiStatusPage = lazy(() => import('./admin/pages/AdminApiStatusPage.jsx'))
 const TermsPage = lazy(() => import('./pages/TermsPage.jsx'))
 const CommunityGuidelinesPage = lazy(() => import('./pages/CommunityGuidelinesPage.jsx'))
@@ -41,12 +39,6 @@ const UserProfilePage = lazy(() => import('./pages/UserProfilePage.jsx'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'))
 const DeleteAccountPage = lazy(() => import('./pages/DeleteAccountPage.jsx'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage.jsx'))
-const PostsPage = lazy(() => import('./pages/PostsPage.jsx'))
-const CreatePostPage = lazy(() => import('./pages/CreatePostPage.jsx'))
-const PostDetailPage = lazy(() => import('./pages/PostDetailPage.jsx'))
-const ReportPage = lazy(() => import('./pages/ReportPage.jsx'))
-const BookmarksPage = lazy(() => import('./pages/BookmarksPage.jsx'))
-const FollowingPage = lazy(() => import('./pages/FollowingPage.jsx'))
 const StatusPage = lazy(() => import('./pages/StatusPage.jsx'))
 
 // The cinematic intro is kept for first-time / returning-after-a-day visitors,
@@ -82,15 +74,10 @@ const ROUTE_META = {
   '/content-policy': { title: `Content Policy | ${SITE}` },
   '/help': { title: `Help Center | ${SITE}` },
   '/contact': { title: `Contact | ${SITE}` },
-  '/posts': { title: `Community | ${SITE}` },
-  '/posts/create': { title: `Create Post | ${SITE}`, noindex: true },
   '/notifications': { title: `Notifications | ${SITE}`, noindex: true },
   '/profile': { title: `My Profile | ${SITE}`, noindex: true },
   '/settings': { title: `Settings | ${SITE}`, noindex: true },
   '/account/delete': { title: `Delete Account | ${SITE}`, noindex: true },
-  '/bookmarks': { title: `Saved Posts | ${SITE}`, noindex: true },
-  '/following': { title: `Following | ${SITE}`, noindex: true },
-  '/report': { title: `Report Content | ${SITE}`, noindex: true },
   '/status': { title: `System Status | ${SITE}` },
 }
 
@@ -224,8 +211,6 @@ function AppRouterContainer() {
           <Route path="/admin/users" element={<AdminGuard><AdminUsersPage /></AdminGuard>} />
           <Route path="/admin/email" element={<AdminGuard><AdminEmailPage /></AdminGuard>} />
           <Route path="/admin/analytics" element={<AdminGuard><AdminAnalyticsPage /></AdminGuard>} />
-          <Route path="/admin/reports" element={<AdminGuard><AdminReportsPage /></AdminGuard>} />
-          <Route path="/admin/posts" element={<AdminGuard><AdminPostsPage /></AdminGuard>} />
           <Route path="/admin/api-status" element={<AdminGuard><AdminApiStatusPage /></AdminGuard>} />
 
           {/* 🚨 DYNAMIC INTERCEPT ROUTER ENGINE */}
