@@ -7,8 +7,6 @@ const navItems=[
  {to:'/admin',label:'Streamers',icon:'eye',end:true},
  {to:'/admin/analytics',label:'Analytics',icon:'dashboard'},
  {to:'/admin/submissions',label:'Submissions',icon:'message'},
- {to:'/admin/posts',label:'Posts',icon:'edit'},
- {to:'/admin/reports',label:'Reports',icon:'flag'},
  {to:'/admin/users',label:'Users',icon:'users'},
  {to:'/admin/email',label:'Email',icon:'mail'},
  {to:'/admin/announcements',label:'Announcements',icon:'message'},
