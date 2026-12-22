@@ -32,11 +32,11 @@ export default function MainLayout({ children }) {
 
 function SiteFooter(){
  return <footer className="relative overflow-hidden border-t border-white/[.07] bg-[#0a0a0e] px-4 py-9 pb-28 sm:px-6 sm:pb-9 lg:px-8">
-  <div className="mx-auto max-w-[1800px]">
+  <div className="relative mx-auto max-w-[1800px]">\n   <div className="pointer-events-none absolute -top-24 left-0 h-48 w-48 rounded-full bg-[#ff4655]/[.06] blur-3xl" />
    <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
     <div className="max-w-sm"><div className="font-display text-xs font-black uppercase tracking-[.18em] text-white">LET'S BUILD <span className="text-[#ff4655]">VALO</span></div><p className="mt-2 text-xs leading-5 text-neutral-600">A home for VALORANT creators, live streams and competitive discovery.</p></div>
     <nav className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
-     {[['Live streams','/'],['Live','/'],['Leaderboard','/leaderboard'],['Help','/help'],['Contact / Grievance','/contact'],['System Status','/status'],['Guidelines','/community-guidelines'],['Content Policy','/content-policy'],['Privacy','/privacy'],['Terms','/terms'],['Cookies','/cookies'],['Delete Account','/account/delete']].map(([label,to])=><a key={to} href={to} className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 transition hover:text-[#ff6975]">{label}</a>)}
+     {[['Live streams','/'],['Rankings','/leaderboard'],['Subscriptions','/subscriptions'],['Submit a streamer','/submit'],['Help centre','/help'],['Contact','/contact'],['System status','/status'],['Guidelines','/community-guidelines'],['Content policy','/content-policy'],['Privacy','/privacy'],['Terms','/terms'],['Cookies','/cookies'],['Delete account','/account/delete']].map(([label,to])=><a key={to} href={to} className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 transition hover:text-[#ff6975]">{label}</a>)}
     </nav>
    </div>
    <div className="mt-7 flex flex-col gap-2 border-t border-white/[.05] pt-4 text-[9px] font-mono uppercase tracking-wider text-neutral-600 sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} Let's Build VALO Community</span><span>Built for the community</span></div>
