@@ -7,8 +7,6 @@ import Icon from '../components/common/Icon'
 const items=[
  {to:'/profile',label:'Profile',desc:'Your public name, avatar, bio and community identity',icon:'user'},
  {to:'/notifications',label:'Notifications',desc:'Review activity and manage what needs your attention',icon:'bell'},
- {to:'/following',label:'Following',desc:'Players and creators you follow',icon:'users'},
- {to:'/bookmarks',label:'Saved posts',desc:'Posts you saved for later',icon:'bookmark'},
 ]
 
 export default function SettingsPage(){

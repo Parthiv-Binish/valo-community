@@ -6,14 +6,11 @@ import Icon from '../common/Icon'
 
 const primaryLinks = [
   { name: 'Live', path: '/', end: true },
-  { name: 'Following', path: '/following' },
   { name: 'Streamer Subscriptions', path: '/subscriptions' },
-  { name: 'Community', path: '/posts' },
 ]
 
 const secondaryLinks = [
   { name: 'Rankings', path: '/leaderboard' },
-  { name: 'Saved', path: '/bookmarks', authOnly: true },
   { name: 'Forecast', path: '/predictions', authOnly: true },
   { name: 'Submit Streamer', path: '/submit' },
   { name: 'About', path: '/about' },
