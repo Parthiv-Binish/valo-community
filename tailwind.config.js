@@ -6,11 +6,14 @@ export default {
       colors: {
         valo: {
           red: '#ff4655',
-          dark: '#0f0f0f',
-          card: '#181818',
-          border: '#2a2a2a',
-          muted: '#888',
-          text: '#e0e0e0',
+          'red-strong': '#ed3548',
+          'red-soft': '#ff7a84',
+          dark: '#0b0b0e',
+          card: '#121216',
+          'card-raised': '#18181e',
+          border: '#302b33',
+          muted: '#96939b',
+          text: '#f4f3f4',
         }
       },
       fontFamily: {
