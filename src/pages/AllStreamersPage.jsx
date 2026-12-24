@@ -32,20 +32,27 @@ export default function AllStreamersPage() {
       <div className="mx-auto max-w-[1440px] space-y-12 pb-10">
         <section className="relative isolate min-h-[430px] overflow-hidden rounded-[28px] bg-[#171719] sm:min-h-[500px]">
           <img src="https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/7b60e8bb6c1828831931dad87633604c2264fa26-3440x1020.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center opacity-60" />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#101012_0%,rgba(16,16,18,.94)_34%,rgba(16,16,18,.42)_75%,rgba(16,16,18,.18)_100%)]" />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(7,25,20,.98)_0%,rgba(9,30,24,.90)_34%,rgba(16,16,18,.50)_75%,rgba(16,16,18,.28)_100%)]" />
+          <div className="holiday-hero-wash absolute inset-0 -z-10" />
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#101012_0%,transparent_60%)]" />
           <div className="absolute -right-24 top-8 -z-10 h-80 w-80 rounded-full border border-[#ff4655]/25 sm:right-16 sm:top-16 sm:h-[420px] sm:w-[420px]">
             <div className="absolute inset-8 rounded-full border border-white/10" />
             <div className="absolute inset-20 rounded-full border border-[#ff4655]/20" />
             <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff4655] shadow-[0_0_35px_12px_rgba(255,70,85,.35)]" />
           </div>
+          <div className="holiday-hero-decor absolute right-5 top-5 hidden sm:block" aria-hidden="true">
+            <span className="holiday-ornament ornament-one" /><span className="holiday-ornament ornament-two" /><span className="holiday-ornament ornament-three" />
+            <span className="holiday-star star-one">✦</span><span className="holiday-star star-two">✧</span>
+          </div>
           <div className="relative flex min-h-[430px] flex-col justify-end p-6 sm:min-h-[500px] sm:p-10 lg:p-14">
-            <div className="mb-5 flex items-center gap-3">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff4655]" />
-              <span className="text-[10px] font-bold uppercase tracking-[.28em] text-[#ff7782]">VALO Community · Christmas live discovery</span>
+            <div className="holiday-hero-tag mb-5 flex w-fit items-center gap-3">
+              <span className="holiday-tag-icon">✦</span>
+              <span>VALO COMMUNITY <i>·</i> CHRISTMAS SPECIAL</span>
+              <span className="holiday-tag-icon">✦</span>
             </div>
+            <div className="holiday-kicker mb-3">THE SEASON OF GREAT PLAYS</div>
             <h1 className="max-w-3xl text-4xl font-black uppercase leading-[.94] tracking-[-.055em] text-white sm:text-6xl lg:text-7xl">
-              Find your<br /><span className="text-[#ff4655]">next watch.</span>
+              Find your<br /><span className="holiday-headline">next watch.</span>
             </h1>
             <p className="mt-5 max-w-xl text-sm leading-6 text-white/65 sm:text-base">
               One place for the creators playing VALORANT. Discover who's live, explore channels and jump straight into the stream.
