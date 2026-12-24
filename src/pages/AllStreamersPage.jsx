@@ -42,7 +42,7 @@ export default function AllStreamersPage() {
           <div className="relative flex min-h-[430px] flex-col justify-end p-6 sm:min-h-[500px] sm:p-10 lg:p-14">
             <div className="mb-5 flex items-center gap-3">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff4655]" />
-              <span className="text-[10px] font-bold uppercase tracking-[.28em] text-[#ff7782]">VALO Community · Live discovery</span>
+              <span className="text-[10px] font-bold uppercase tracking-[.28em] text-[#ff7782]">VALO Community · Christmas live discovery</span>
             </div>
             <h1 className="max-w-3xl text-4xl font-black uppercase leading-[.94] tracking-[-.055em] text-white sm:text-6xl lg:text-7xl">
               Find your<br /><span className="text-[#ff4655]">next watch.</span>
