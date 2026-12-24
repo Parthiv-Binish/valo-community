@@ -162,7 +162,7 @@ export default function StreamerCard({ streamer }) {
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0b0c10] hover:border-valo-red/30 hover:shadow-[0_18px_55px_rgba(0,0,0,0.35),0_0_35px_rgba(255,68,68,0.06)] transition-all duration-300 flex flex-col">
       {/* Preview */}
-      <div className="relative aspect-video min-h-0 bg-[#08090c] overflow-hidden">
+      <div className="holiday-stream-preview relative aspect-video min-h-0 bg-[#08090c] overflow-hidden">
         {/* Subtle top lighting */}
         <div className="absolute inset-0 z-[1] pointer-events-none bg-[linear-gradient(180deg,rgba(255,255,255,0.04),transparent_30%,rgba(0,0,0,0.2))]" />
 
@@ -514,7 +514,7 @@ export default function StreamerCard({ streamer }) {
             href={externalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={watchBtnClass}
+            className={`holiday-watch-btn ${watchBtnClass}`}
           >
             {isLive
               ? 'Watch Live'
@@ -524,7 +524,7 @@ export default function StreamerCard({ streamer }) {
           {/* Internal VALO Community profile */}
           <Link
             to={profileUrl}
-            className="flex-1 min-w-0 text-center text-[11px] font-display font-bold uppercase tracking-wide py-2.5 rounded-lg border border-white/[0.08] text-neutral-400 hover:border-valo-red/40 hover:text-white hover:bg-valo-red/[0.04] transition-all duration-200"
+            className="holiday-profile-btn flex-1 min-w-0 text-center text-[11px] font-display font-bold uppercase tracking-wide py-2.5 rounded-lg border border-white/[0.08] text-neutral-400 hover:border-valo-red/40 hover:text-white hover:bg-valo-red/[0.04] transition-all duration-200"
           >
             Profile →
           </Link>
