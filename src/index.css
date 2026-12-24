@@ -582,3 +582,126 @@ hr {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================================
+   HOLIDAY EDITION — CHRISTMAS 2026
+   Seasonal presentation layer. Core VALO crimson identity,
+   data, routing, authentication and integrations stay intact.
+   ========================================================= */
+:root {
+  --valo-holiday-pine: #12372e;
+  --valo-holiday-pine-soft: rgba(25, 91, 68, 0.18);
+  --valo-holiday-gold: #d8b875;
+  --valo-holiday-gold-soft: rgba(216, 184, 117, 0.13);
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(20, 91, 65, 0.16), transparent 34%),
+    radial-gradient(ellipse at 88% 4%, rgba(216, 184, 117, 0.07), transparent 28%),
+    radial-gradient(ellipse at 50% -18%, rgba(255, 70, 85, 0.09), transparent 38%),
+    linear-gradient(180deg, #0b1110 0%, #0a0d0d 55%, #0b0b0e 100%);
+}
+
+/* Quiet snowfall: decorative only, with no impact on controls or scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -260px 0 0;
+  z-index: 35;
+  pointer-events: none;
+  opacity: 0.28;
+  background-image:
+    radial-gradient(2px 2px at 22px 38px, rgba(255,255,255,.9) 48%, transparent 58%),
+    radial-gradient(1.5px 1.5px at 118px 92px, rgba(216,232,225,.8) 48%, transparent 58%),
+    radial-gradient(2px 2px at 205px 164px, rgba(255,255,255,.75) 48%, transparent 58%),
+    radial-gradient(1px 1px at 76px 218px, rgba(255,255,255,.7) 48%, transparent 58%);
+  background-size: 260px 260px;
+  animation: valo-holiday-snow 34s linear infinite;
+}
+
+@keyframes valo-holiday-snow {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(18px, 260px, 0); }
+}
+
+.holiday-ribbon {
+  position: relative;
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  border-top: 1px solid rgba(216,184,117,.10);
+  border-bottom: 1px solid rgba(216,184,117,.16);
+  background:
+    linear-gradient(90deg, rgba(15,54,42,.92), rgba(16,27,25,.96) 48%, rgba(67,23,29,.72));
+  color: #e7d6ad;
+  text-align: center;
+  font-family: "DM Sans", sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.holiday-ribbon::before,
+.holiday-ribbon::after {
+  content: "";
+  width: 22px;
+  height: 1px;
+  flex: 0 0 22px;
+  background: linear-gradient(90deg, transparent, var(--valo-holiday-gold));
+}
+.holiday-ribbon::after {
+  transform: rotate(180deg);
+}
+.holiday-ribbon .holiday-ribbon-accent {
+  color: #fff;
+}
+.holiday-ribbon .holiday-ribbon-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--valo-holiday-gold);
+  box-shadow: 0 0 10px rgba(216,184,117,.7);
+}
+
+header.fixed {
+  border-bottom-color: rgba(216,184,117,.13);
+}
+header.fixed > div:first-child {
+  background: linear-gradient(90deg, transparent, rgba(216,184,117,.48), rgba(255,70,85,.7), transparent);
+}
+
+.valo-panel,
+.card-hover,
+.valo-surface {
+  box-shadow:
+    0 16px 46px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255,255,255,.025);
+}
+
+.valo-panel:hover,
+.card-hover:hover {
+  border-color: rgba(216,184,117,.23);
+}
+
+.holiday-accent {
+  color: var(--valo-holiday-gold);
+}
+.holiday-border {
+  border-color: rgba(216,184,117,.24);
+}
+
+footer {
+  background-image: linear-gradient(115deg, rgba(16,55,43,.12), transparent 48%, rgba(90,28,36,.08));
+  border-top-color: rgba(216,184,117,.13);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+}
