@@ -18,6 +18,13 @@ export default function MainLayout({ children }) {
 
       {/* Full-width content — desktop sidebar removed */}
       <main className="relative flex-1 pt-14 sm:pt-16">
+        <div className="holiday-ribbon" role="note" aria-label="Christmas season">
+          <span className="holiday-ribbon-dot" aria-hidden="true" />
+          <span>Season's greetings</span>
+          <span className="holiday-ribbon-accent">·</span>
+          <span className="holiday-ribbon-accent">VALO Community</span>
+          <span className="holiday-ribbon-dot" aria-hidden="true" />
+        </div>
         <div className="mx-auto w-full max-w-[1800px] px-3 py-4 sm:px-5 sm:py-5 md:px-6 md:py-6 lg:px-8 lg:py-8 pb-24 lg:pb-10">
           {children}
         </div>
