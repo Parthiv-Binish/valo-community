@@ -46,8 +46,8 @@ export default function Navbar() {
   const secondaryActive=secondaryLinks.some(x=>location.pathname===x.path || location.pathname.startsWith(x.path+'/'))
 
   return <>
-    <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-white/[.07] bg-[#0b0b0e]/90 backdrop-blur-2xl sm:h-16">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#ff4655]/70 to-transparent"/>
+    <header className="holiday-nav fixed inset-x-0 top-0 z-50 h-14 border-b border-white/[.07] bg-[#0b0b0e]/90 backdrop-blur-2xl sm:h-16">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 holiday-nav-line h-[2px] bg-gradient-to-r from-transparent via-[#ff4655]/70 to-transparent"/>
       <div className="mx-auto flex h-full w-full max-w-[1800px] items-center px-3 sm:px-5 lg:px-7">
         <div className="flex w-full items-center justify-between md:hidden">
           <button onClick={()=>setIsOpen(v=>!v)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[.07] bg-white/[.025] text-neutral-300" aria-label="Open navigation"><Icon name={isOpen?'close':'menu'} size={17}/></button>
